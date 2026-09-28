@@ -87,3 +87,7 @@
 	path = src/SCV_MapManager
 	url = https://github.com/DCUSnSLab/SCV_MapManager.git
 	branch = main
+[submodule "src/third_party/BehaviorTree.CPP"]
+	path = src/third_party/BehaviorTree.CPP
+	url = https://github.com/BehaviorTree/BehaviorTree.CPP.git
+	branch = master
