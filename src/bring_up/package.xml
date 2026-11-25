@@ -29,6 +29,15 @@
   <exec_depend>realsense2_camera</exec_depend>
   <exec_depend>d555_velodyne_bev</exec_depend>
 
+  <!-- Scout Mini bridge (bring_up/scout_mini_bridge.py) -->
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>hunter_msgs</exec_depend>
+  <!-- TODO(scout-mini): src/vehicle/scout_ros2 서브모듈 추가 후 활성화
+  <exec_depend>scout_base</exec_depend>
+  <exec_depend>scout_msgs</exec_depend>
+  -->
+
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>
   <test_depend>ament_pep257</test_depend>

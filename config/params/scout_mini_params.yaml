@@ -1,0 +1,42 @@
+# Scout Mini (4WD skid-steer) 파라미터 초안
+# 사용: ros2 launch bring_up scout_mini_start.launch.py params_file:=<이 파일 절대경로>
+#
+# 수치는 AgileX scout_ros2 / ugv_sdk 기준 초기값이다. TODO(scout-mini): 실측으로 확정.
+
+scout_mini_bridge:
+  ros__parameters:
+    input_cmd_topic: "/final_cmd"        # smppi / hunter_teleop_mux 출력 (기존 계약 유지)
+    output_cmd_topic: "/scout/cmd_vel"   # scout_base 의 cmd_vel 을 이 토픽으로 remap
+    scout_status_topic: "/scout_status"
+    hunter_status_topic: "/hunter_status"  # scv_bt_planner control_mode 게이트 호환
+    velocity_topic: "/hunter/velocity"     # SCV_localization_ros2 wheel speed 입력 호환
+    publish_hunter_compat: true
+
+    # 운용 한계 (차량 한계: 3.0 m/s, 2.5235 rad/s). 초기 실차 시험은 Hunter 설정과 동일하게.
+    max_linear_velocity: 1.0
+    min_linear_velocity: -0.5
+    max_angular_velocity: 0.8
+    angular_gain: 1.0          # TODO(scout-mini): 스키드-스티어 미끄럼 보정(노면별 실측)
+    allow_pivot_turn: false    # TODO(scout-mini): planner 가 제자리 회전을 쓰게 되면 true
+    pivot_min_speed: 0.05
+
+    cmd_timeout: 0.5           # /final_cmd 무수신 시 정지 [s] (mux_params.yaml 과 동일)
+    rate: 50.0
+
+    virtual_wheelbase: 0.65    # 등가 조향각 계산용 — smppi vehicle.wheelbase 와 같게 유지
+    track: 0.416               # TODO(scout-mini): 실측
+
+# ---------------------------------------------------------------------------
+# 아래는 참고용: command_center(서브모듈)의 파라미터에서 Scout Mini 로 바꿔야 할 값.
+# 서브모듈은 이 브랜치에서 수정하지 않는다 — command_center 쪽 작업 시 반영할 것.
+#
+# controller/smppi/config/smppi_params.yaml (vehicle.*)
+#   wheelbase: 0.65            -> 차동구동 모델 도입 전까지는 "가상 휠베이스"로 유지 가능
+#   max_steering_angle: 0.3665 -> 가상 조향 한계. 키우면 더 급한 회전 허용
+#   min_turning_radius: 1.70   -> Scout Mini 는 0 (제자리 회전) 가능. 초기엔 0.5~1.0 권장
+#   footprint: Hunter 980x745  -> Scout Mini 612x580:
+#     [0.306, 0.290, 0.306, -0.290, -0.306, -0.290, -0.306, 0.290]
+#   radius: 0.6                -> 약 0.42 + padding
+# Behavior_Planner/scv_bt_planner
+#   profiles.cpp / bt_planner_node.cpp 기본값 wheelbase 0.65, max_steering_angle 0.3665, radius 0.6
+#   hazard_waypoints.hpp turn_radius 1.7 (Hunter 최소 회전반경), clear_radius 0.75 (차체 반폭 0.37 기준)

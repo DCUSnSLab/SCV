@@ -25,6 +25,7 @@ setup(
     entry_points={
         'console_scripts': [
             'd555_velodyne_bev = bring_up.d555_velodyne_bev:main',
+            'scout_mini_bridge = bring_up.scout_mini_bridge:main',
         ],
     },
 )
