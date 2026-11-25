@@ -90,3 +90,25 @@ x86 전용 SIMD 인트린직(`immintrin` 등)을 직접 쓰는 코드와 저장�
 4. 브리지 건식 시험(`enable_base:=false`) → 저속 실차: 한계·워치독·E-stop 경로 확인.
 5. 스키드-스티어 보정: `angular_gain`, 바퀴 속도 스케일, 오도메트리 yaw 신뢰도.
 6. command_center 에 차동구동 모션 모델·Scout Mini 프로파일 추가, footprint/회전반경 갱신.
+
+---
+
+## 2단계 진행 — 차동구동 신규 제어기 (2026-11-25)
+
+사용자 결정: **차동구동 신규 제어기**로 진행(Ackermann 브리지 유지가 아님), 로컬 전용(push 없음, 별도 분기 예정), scout_ros2 서브모듈 추가 승인.
+
+### command_center 서브모듈 (부모 포인터는 일부러 안 옮김)
+- 서브모듈 로컬 브랜치 **`scout-mini-diffdrive_park`** @ `67f3be4` (base `cfdb6f7`, offrec/pit-avoid).
+- 부모 저장소의 command_center 포인터는 **갱신하지 않았다**: 서브모듈이 기존에 offrec/pit-avoid·미커밋 변경 상태라 이를 부모 커밋에 끌어들이지 않기 위함. 정식 분기 시 의도적으로 포인터를 지정할 것.
+- 변경(smppi, Hunter 경로 불변):
+  - `motion_models/differential_model.py` 신설 — `DifferentialDriveModel`, 액션 2채널=ω, v=0 제자리 회전.
+  - `optimizer/smppi_optimizer.py` — `drive_type` 분기(odom→a0 ω 직접, 명령 출력 ω 직접).
+  - `scripts/mppi_main_node.py` — `vehicle.drive_type`(기본 ackermann) 선언·모델/한계 선택.
+  - `config/smppi_params_scout_mini.yaml` — Scout Mini 프로파일 초안.
+- 검증: py_compile OK, 차동모델 수치검증(폐형=스텝 3.6e-7, 제자리회전, ω 클램프) OK. ROS2 실행·실차 미검증.
+- 아직: **sa_mppi** 컨트롤러에 같은 drive_type 분기 미적용. 샘플링 noise_std·속도/각속도 한계 실차 튜닝.
+
+### scout_ros2 서브모듈
+- `src/vehicle/scout_ros2` ← `agilexrobotics/scout_ros2`(branch humble), **로컬 추가**.
+- 규약상 다른 서브모듈은 전부 `DCUSnSLab/*` 포크다. 정식 분기 시 DCUSnSLab 포크로 교체 권장(포크 아직 없음).
+- 다음: launch(`scout_mini_start.launch.py`)에서 `scout_base` 노드 + `/scout/cmd_vel` remap 연결, ugv_sdk(scv-devel) API 호환 확인.
