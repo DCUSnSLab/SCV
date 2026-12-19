@@ -34,12 +34,12 @@ def generate_launch_description():
     # 15 fps runs all three with no frame timeouts; 640x480 @ 30 fps also works.
     arguments = [
         DeclareLaunchArgument(
-            'd435_color_profile', default_value='1280,720,15',
+            'd435_color_profile', default_value='1280,720,30',
             description='Color profile formatted as width,height,fps.'),
         DeclareLaunchArgument(
             'd435_depth_profile', default_value='848,480,15',
             description='Depth profile formatted as width,height,fps.'),
-        DeclareLaunchArgument('d435_enable_depth', default_value='true'),
+        DeclareLaunchArgument('d435_enable_depth', default_value='false'),
         DeclareLaunchArgument('d435_initial_reset', default_value='false'),
     ]
     for pos, serial in CAMERAS:
