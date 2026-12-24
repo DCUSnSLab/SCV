@@ -1,0 +1,35 @@
+#gnss
+[submodule "src/sensors/ublox"]
+	path = src/sensors/ublox
+	url = https://github.com/DCUSnSLab/ublox.git
+	branch = lyrical
+[submodule "src/sensors/ntrip_client_ros2"]
+	path = src/sensors/ntrip_client_ros2
+	url = https://github.com/DCUSnSLab/ntrip_client_ros2.git
+	branch = lyrical
+
+#imu
+[submodule "src/sensors/vectornav"]
+	path = src/sensors/vectornav
+	url = https://github.com/DCUSnSLab/vectornav.git
+	branch = lyrical
+
+#lidar
+[submodule "src/sensors/velodyne"]
+	path = src/sensors/velodyne
+	url = https://github.com/DCUSnSLab/velodyne.git
+	branch = lyrical
+
+#robot
+[submodule "src/vehicle/hunter_ros2"]
+	path = src/vehicle/hunter_ros2
+	url = https://github.com/DCUSnSLab/hunter_ros2.git
+	branch = lyrical
+[submodule "src/vehicle/hunter2_description"]
+	path = src/vehicle/hunter2_description
+	url = https://github.com/DCUSnSLab/hunter2_description.git
+	branch = lyrical
+[submodule "src/vehicle/ugv_sdk"]
+	path = src/vehicle/ugv_sdk
+	url = https://github.com/DCUSnSLab/ugv_sdk.git
+	branch = scv-devel
