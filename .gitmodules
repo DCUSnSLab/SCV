@@ -35,15 +35,15 @@
 	branch = scv-devel
 [submodule "src/system/flux"]
 	path = src/system/flux
-	url = https://github.com/nevlife/flux
+	url = https://github.com/DCUSnSLab/flux
 	branch = devel
 [submodule "src/system/capa"]
 	path = src/system/capa
-	url = https://github.com/nevlife/capa
+	url = https://github.com/DCUSnSLab/capa
 	branch = devel
 [submodule "src/system/orma"]
 	path = src/system/orma
-	url = https://github.com/nevlife/orma
+	url = https://github.com/DCUSnSLab/orma
 	branch = main
 [submodule "src/system/system_monitor"]
 	path = src/system/system_monitor
