@@ -7,9 +7,9 @@ VLP-32C 점군을 받아 세 가지를 한다.
 3. deskew한 사본을 따로 낸다. 한 scan(0.1 s) 동안 로봇이 움직인 만큼 점을 옮겨, 모든 점을 scan stamp 시각의 라이다 자세 기준으로 놓는다.
 
 ```
-/velodyne_points ──> pointcloud_filter ──> /velodyne_points/filtered  (1, 2) ──> FAST-LIO, prior_map_matcher, simple_local_grid
-/imu/gyro_bias_corrected ──┘                   └─> /velodyne_points/deskewed  (1, 2, 3) ──> 라이다 디텍션
-/odometry/local  ──┘
+/sensing/velodyne/output/points ─────────┬─> pointcloud_filter ─┬─> /sensing/pointcloud_filter/output/points   (1, 2)    ──> FAST-LIO, prior_map_matcher, simple_local_grid
+/sensing/gyro_bias_corrector/output/imu ─┤                      └─> /sensing/pointcloud_filter/output/deskewed (1, 2, 3) ──> 라이다 디텍션
+/odometry/local ─────────────────────────┘
 ```
 
 `filtered`는 deskew하지 않는다. FAST-LIO는 자기 필터 안에서 직접 deskew한다. IMU로 예측한 움직임으로 점을 옮기고, 옮긴 점으로 위치, 속도, IMU 편향을 고친다. 그래서 deskew된 점을 받으면 두 번 보정된다. 또 `/odometry/local`은 FAST-LIO의 결과로 만들어지므로, 그것으로 FAST-LIO의 입력을 고치면 순환이 된다.
@@ -82,7 +82,7 @@ bag `20261029_171234_hunter_restamped`의 scan 100장에서 유효한 점의 4.3
 | 성분   | 출처                                                                                                                                            | 쓰는 방식                                                                                                           |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | 선속도 | `/odometry/local`(`ekf_odom`, 50 Hz)의 twist. 바퀴 속도(스케일 적용), FAST-LIO, IMU를 합친 값이다. child frame이 `deskew.base_frame`이어야 한다 | scan의 점 시각 범위에 들어온 샘플의 평균. scan 동안 일정하다고 놓는다                                               |
-| 각속도 | `/imu/gyro_bias_corrected`(`gyro_bias_corrector`가 gyro 편향을 뺀 IMU, 100 Hz)                                                                  | 샘플마다 따로 쓴다. 각 시각에는 가장 가까운 샘플의 각속도가 적용된다. 그래서 회전은 IMU 샘플을 차례로 적분한 값이다 |
+| 각속도 | `/sensing/gyro_bias_corrector/output/imu`(`gyro_bias_corrector`가 gyro 편향을 뺀 IMU, 100 Hz)                                                                  | 샘플마다 따로 쓴다. 각 시각에는 가장 가까운 샘플의 각속도가 적용된다. 그래서 회전은 IMU 샘플을 차례로 적분한 값이다 |
 
 - 각속도 샘플은 점 시각 범위보다 양쪽으로 0.02 s(IMU 두 주기) 넓게 모은다. 처음과 끝의 점도 가장 가까운 샘플을 갖게 하려는 것이다.
 - base의 twist를 라이다의 twist로 바꿀 때, 회전 때문에 라이다가 base 원점 주위로 움직이는 몫(`w x 라이다 위치`)을 더한다.
@@ -142,11 +142,11 @@ FAST-LIO가 IMU로 deskew한 점(`/cloud_registered_body`)과 비교했다. 같�
 
 | 노드 안             | launch remap                | 형식                                                            |
 | ------------------- | --------------------------- | --------------------------------------------------------------- |
-| `~/input/points`    | `/velodyne_points`          | `sensor_msgs/PointCloud2`, `flux_wrapper` 구독, reliable        |
-| `~/input/imu`       | `/imu/gyro_bias_corrected`  | `sensor_msgs/Imu`, ROS 구독. `gyro_bias_corrector`가 낸다       |
+| `~/input/points`    | `/sensing/velodyne/output/points`          | `sensor_msgs/PointCloud2`, `flux_wrapper` 구독, reliable        |
+| `~/input/imu`       | `/sensing/gyro_bias_corrector/output/imu`  | `sensor_msgs/Imu`, ROS 구독. `gyro_bias_corrector`가 낸다       |
 | `~/input/odom`      | `/odometry/local`           | `nav_msgs/Odometry`, ROS 구독. localization의 `ekf_odom`이 낸다 |
-| `~/output/points`   | `/velodyne_points/filtered` | 1, 2를 적용한 점군                                              |
-| `~/output/deskewed` | `/velodyne_points/deskewed` | 1, 2, 3을 적용한 점군                                           |
+| `~/output/points`   | `/sensing/pointcloud_filter/output/points` | 1, 2를 적용한 점군                                              |
+| `~/output/deskewed` | `/sensing/pointcloud_filter/output/deskewed` | 1, 2, 3을 적용한 점군                                           |
 
 ## 파라미터
 

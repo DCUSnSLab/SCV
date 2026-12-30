@@ -1,4 +1,4 @@
-"""pointcloud_filter: /velodyne_points -> /velodyne_points/filtered, /velodyne_points/deskewed.
+"""pointcloud_filter: the Velodyne cloud, filtered (output/points) and deskewed (output/deskewed).
 
 ros2 launch pointcloud_filter pointcloud_filter.launch.py [container:=/<running container>] \
     [param_file:=<path>]
@@ -29,11 +29,11 @@ def launch_setup(context):
             {"use_sim_time": use_sim_time},
         ],
         remappings=[
-            ("~/input/points", "/velodyne_points"),
-            ("~/input/imu", "/imu/gyro_bias_corrected"),
+            ("~/input/points", "/sensing/velodyne/output/points"),
+            ("~/input/imu", "/sensing/gyro_bias_corrector/output/imu"),
             ("~/input/odom", "/odometry/local"),
-            ("~/output/points", "/velodyne_points/filtered"),
-            ("~/output/deskewed", "/velodyne_points/deskewed"),
+            ("~/output/points", "/sensing/pointcloud_filter/output/points"),
+            ("~/output/deskewed", "/sensing/pointcloud_filter/output/deskewed"),
         ],
     )
     container = LaunchConfiguration("container").perform(context)
@@ -43,7 +43,7 @@ def launch_setup(context):
         ]
     return [
         ComposableNodeContainer(
-            package="capa_ros",
+            package="capa_components",
             executable="capa_component_container",
             name="pointcloud_filter_container",
             namespace="",

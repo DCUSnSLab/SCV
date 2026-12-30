@@ -10,9 +10,9 @@ IMU의 gyro 편향(가만히 있어도 도는 것처럼 읽히는 값)을 빼서
 라이다가 없거나 FAST-LIO가 돌지 않으면 정지 평균만 쓴다.
 
 ```
-/vectornav/imu  ──> gyro_bias_corrector ──> /imu/gyro_bias_corrected ──> ekf_odom, ekf_map, pointcloud_filter
-/odometry/wheel ──┘                     └─> /lio/imu_consistent      ──> lio_twist_relay
-/lio/odometry   ──┘
+/sensing/vectornav/output/imu ─┬─> gyro_bias_corrector ─┬─> /sensing/gyro_bias_corrector/output/imu            ──> ekf_odom, ekf_map, pointcloud_filter
+/odometry/wheel ───────────────┤                        └─> /sensing/gyro_bias_corrector/output/lio_consistent ──> lio_twist_relay
+/lio/odometry ─────────────────┘
 ```
 
 ## 처리
@@ -34,24 +34,24 @@ IMU의 gyro 편향(가만히 있어도 도는 것처럼 읽히는 값)을 빼서
 전에 `prior_map_localization`의 `lio_twist_relay` 안에 있던 계산(`GyroBias`)을 그대로 옮겼다(`LioYawBias`).
 
 - scan마다 IMU의 yaw 회전(base frame z축)과 FAST-LIO의 yaw 회전 차이로 편향을 갱신한다. 시간 상수는 `lio.bias_time_constant_sec`다. 급하게 바꾸지 않고 천천히 따라간다.
-- `lio.check_window_sec` 동안 두 회전의 차이가 `lio.check_threshold_deg + lio.check_turn_ratio x 회전량`을 넘으면, FAST-LIO가 틀어졌다고 본다. 그러면 `lio.hold_sec` 동안 편향을 갱신하지 않는다. 그 동안은 `/lio/imu_consistent`에 `false`를 낸다.
+- `lio.check_window_sec` 동안 두 회전의 차이가 `lio.check_threshold_deg + lio.check_turn_ratio x 회전량`을 넘으면, FAST-LIO가 틀어졌다고 본다. 그러면 `lio.hold_sec` 동안 편향을 갱신하지 않는다. 그 동안은 `/sensing/gyro_bias_corrector/output/lio_consistent`에 `false`를 낸다.
 - `lio_twist_relay`는 `false`를 받는 동안 LIO 속도(`/lio/twist`)를 EKF에 보내지 않는다. 보고는 다른 노드에서 오므로, 판정이 한 scan(0.1 s) 늦게 반영될 수 있다.
 
 ### 출력
 
 입력 IMU 메시지를 그대로 두고 각속도에서 편향만 뺀다. 편향은 base frame에서 정하고(x, y는 정지 평균, z는 LIO 비교 또는 정지 평균), IMU frame으로 돌려서 뺀다. 방향, 가속도, 공분산은 바꾸지 않는다.
 
-`/vectornav/imu`는 이미 VectorNav 장치가 보정한 각속도다(장치 안의 자세 필터 VPE, 방향 모드 absolute, 자력계 보정 HSI 실행). 이 노드는 장치가 남긴 편향을 다시 뺀다.
+`/sensing/vectornav/output/imu`는 이미 VectorNav 장치가 보정한 각속도다(장치 안의 자세 필터 VPE, 방향 모드 absolute, 자력계 보정 HSI 실행). 이 노드는 장치가 남긴 편향을 다시 뺀다.
 
 ## 토픽
 
 | 노드 안                   | launch remap               | 형식                                         |
 | ------------------------- | -------------------------- | -------------------------------------------- |
-| `~/input/imu`             | `/vectornav/imu`           | `sensor_msgs/Imu`                            |
+| `~/input/imu`             | `/sensing/vectornav/output/imu`           | `sensor_msgs/Imu`                            |
 | `~/input/wheel`           | `/odometry/wheel`          | `nav_msgs/Odometry`. `twist.linear.x`만 본다 |
 | `~/input/lio`             | `/lio/odometry`            | `nav_msgs/Odometry`. FAST-LIO의 IMU 자세     |
-| `~/output/imu`            | `/imu/gyro_bias_corrected` | `sensor_msgs/Imu`                            |
-| `~/output/lio_consistent` | `/lio/imu_consistent`      | `std_msgs/Bool`. LIO 자세마다 하나           |
+| `~/output/imu`            | `/sensing/gyro_bias_corrector/output/imu` | `sensor_msgs/Imu`                            |
+| `~/output/lio_consistent` | `/sensing/gyro_bias_corrector/output/lio_consistent`      | `std_msgs/Bool`. LIO 자세마다 하나           |
 
 ## 파라미터
 
@@ -80,7 +80,7 @@ ros2 launch gyro_bias_corrector gyro_bias_corrector.launch.py [use_sim_time:=tru
 
 ## 검증
 
-bag `20261029_171234_hunter_restamped`의 처음 150 s를 재생했다. 이 노드의 launch와 `prior_map_localization`의 `localization.launch.py`(`method:=fastlio_gps`)를 따로 띄웠다. 편향은 `/vectornav/imu`와 `/imu/gyro_bias_corrected`의 차이다.
+bag `20261029_171234_hunter_restamped`의 처음 150 s를 재생했다. 이 노드의 launch와 `prior_map_localization`의 `localization.launch.py`(`method:=fastlio_gps`)를 따로 띄웠다. 편향은 `/sensing/vectornav/output/imu`와 `/sensing/gyro_bias_corrector/output/imu`의 차이다.
 
 | 시각  | 상태                                             | x            | y            | z (yaw)                    |
 | ----- | ------------------------------------------------ | ------------ | ------------ | -------------------------- |
@@ -89,7 +89,7 @@ bag `20261029_171234_hunter_restamped`의 처음 150 s를 재생했다. 이 노�
 | 60 s  | 주행. x, y는 20~40 s 사이 정지 때의 평균         | +0.35        | -0.34        | +0.72 (+0.041 도/s)        |
 | 149 s | 주행                                             | +0.35        | -0.34        | +0.60 (+0.034 도/s)        |
 
-- `/lio/imu_consistent`는 1,490번 모두 `true`였다.
+- `/sensing/gyro_bias_corrector/output/lio_consistent`는 1,490번 모두 `true`였다.
 - yaw 편향은 0.04 도/s 안이었다. 이 bag의 기록(-0.02~+0.15 도/s)과 같은 범위다.
 
 ## 한계

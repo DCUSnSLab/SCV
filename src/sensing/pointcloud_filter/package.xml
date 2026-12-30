@@ -19,7 +19,7 @@
   <depend>tf2</depend>
   <depend>tf2_ros</depend>
 
-  <exec_depend>capa_ros</exec_depend>
+  <exec_depend>capa_components</exec_depend>
   <exec_depend>launch_ros</exec_depend>
 
   <test_depend>ament_cmake_gtest</test_depend>
