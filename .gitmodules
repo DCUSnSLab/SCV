@@ -61,3 +61,7 @@
 	path = src/system/teleop_epoch
 	url = https://github.com/nevlife/teleop_epoch
 	branch = lyrical
+[submodule "src/localization/EDiGO_localization"]
+	path = src/localization/EDiGO_localization
+	url = https://github.com/DCUSnSLab/EDiGO_localization.git
+	branch = lyrical
