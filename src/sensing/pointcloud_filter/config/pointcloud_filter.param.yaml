@@ -1,0 +1,15 @@
+/**:
+  ros__parameters:
+    # The Hunter's rear reaches about 1.3 m behind the VLP-32C; the cut is at every height.
+    rear_sector:
+      radius: 1.3
+      width_deg: 90.0
+    # Walks along each ring; a walk shorter than object_length end to end is noise.
+    ring_outlier:
+      distance_ratio: 1.03
+      object_length: 0.05
+      max_azimuth_gap_deg: 1.0
+    # The localization's odometry (ekf_odom) gives the linear velocity of this frame; the IMU,
+    # with the gyro bias that localization corrects, the angular one.
+    deskew:
+      base_frame: base_link

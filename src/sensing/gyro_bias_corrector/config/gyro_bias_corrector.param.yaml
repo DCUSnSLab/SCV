@@ -1,0 +1,20 @@
+/**:
+  ros__parameters:
+    base_frame: base_link
+    imu_frame: vectornav
+    still:
+      # The Hunter reports exactly 0 when stopped (10-29 bag); only the speed is looked at.
+      speed_threshold: 0.01
+      settle_sec: 1.0
+      # 1 s of the 100 Hz IMU.
+      min_samples: 100
+      # The wheel odometry runs at 50 Hz.
+      wheel_timeout_sec: 0.2
+    lio:
+      # The driving gyro bias moved between -0.02 and +0.15 deg/s within minutes on the 10-29 bag.
+      bias_time_constant_sec: 10.0
+      # Gap limit = 1 deg + 3 % of the 2 s turn: no trips on the 10-29 bag, a cropped LiDAR tripped in 3.5 s.
+      check_window_sec: 2.0
+      check_threshold_deg: 1.0
+      check_turn_ratio: 0.03
+      hold_sec: 30.0
