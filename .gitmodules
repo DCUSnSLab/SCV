@@ -20,6 +20,12 @@
 	url = https://github.com/DCUSnSLab/velodyne.git
 	branch = lyrical
 
+#camera
+[submodule "src/sensing/realsense-ros"]
+	path = src/sensing/realsense-ros
+	url = https://github.com/DCUSnSLab/realsense-ros.git
+	branch = lyrical
+
 #robot
 [submodule "src/vehicle/hunter_ros2"]
 	path = src/vehicle/hunter_ros2
